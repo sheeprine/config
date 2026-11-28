@@ -153,6 +153,15 @@ jobs:
           path: betaflight/tools
           key: ${{ runner.os }}-${{ hashFiles('betaflight/mk/tools.mk') }}
 
+      - name: Install platform toolchain
+        working-directory: ./betaflight
+        env:
+          BOARD: ${{ matrix.target }}
+        run: |
+          SDK=$(make -s CONFIG="$BOARD" BETAFLIGHT_CONFIG=../config target-sdk-print)
+          echo "--- Platform SDK for $BOARD: $SDK ---"
+          make SDK="$SDK" platform-sdk-hydrate platform-tools-install
+
       - name: Build Target ${{ matrix.target }}
         working-directory: ./betaflight
         run: |
